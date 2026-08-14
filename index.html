@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller de refuerzo · Razonamiento cuantitativo — Distribuidora Bahía S.A.S.</title>
+<style>
+:root{
+  --tinta:#16241C;
+  --verde:#39A900;
+  --verde-osc:#1F5E12;
+  --papel:#FFFFFF;
+  --tinte:#EFF5EA;
+  --linea:#D3DFD2;
+  --gris:#66766B;
+  --revisar:#C2410C;
+  --revisar-suave:#FBEDE6;
+  --dato:#1D4E89;
+  --cinta:#FBFAF5;
+  --serif:Georgia,'Times New Roman',serif;
+  --sans:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  --mono:'Consolas','Courier New',monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--tinte);color:var(--tinta);
+  font-family:var(--sans);font-size:16px;line-height:1.6;
+}
+button{font-family:inherit}
+
+/* ---------- barra superior ---------- */
+.barra{
+  position:sticky;top:0;z-index:50;background:var(--tinta);color:#fff;
+  padding:14px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+}
+.barra h1{
+  font-family:var(--serif);font-size:19px;font-weight:700;margin:0;letter-spacing:.2px;
+}
+.barra .sub{font-size:12.5px;color:#A8C4AE;margin-top:2px}
+.avance{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px;color:#A8C4AE}
+.avance .track{width:170px;height:8px;background:#2C4033;border-radius:99px;overflow:hidden}
+.avance .fill{height:100%;width:0;background:var(--verde);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.avance b{color:#fff;font-variant-numeric:tabular-nums}
+
+/* ---------- disposición ---------- */
+.envoltura{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;max-width:1420px;margin:0 auto;min-width:0}
+nav,main{min-width:0}
+nav{
+  border-right:1px solid var(--linea);background:var(--papel);
+  padding:26px 0 60px;position:sticky;top:74px;height:calc(100vh - 74px);overflow-y:auto;
+}
+nav .rotulo{
+  font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gris);
+  padding:0 22px;margin-bottom:12px;font-weight:700;
+}
+nav a{
+  display:flex;gap:11px;align-items:flex-start;padding:11px 22px;text-decoration:none;
+  color:var(--tinta);font-size:14px;border-left:3px solid transparent;line-height:1.35;
+}
+nav a:hover{background:var(--tinte)}
+nav a.activo{border-left-color:var(--verde);background:var(--tinte);font-weight:600}
+nav a .n{
+  font-family:var(--mono);font-size:12px;color:var(--gris);min-width:18px;padding-top:2px;
+}
+nav a.listo .n::after{content:" ✓";color:var(--verde);font-weight:700}
+
+main{padding:34px 42px 120px;max-width:900px}
+
+/* ---------- módulos ---------- */
+.modulo{display:none}
+.modulo.visible{display:block;animation:entra .35s ease}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.eyebrow{
+  font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--verde-osc);
+  font-weight:700;margin-bottom:8px;
+}
+h2{font-family:var(--serif);font-size:31px;line-height:1.2;margin:0 0 10px}
+.lead{font-size:17px;color:#3A4A40;margin:0 0 26px;max-width:64ch}
+
+.tarjeta{
+  background:var(--papel);border:1px solid var(--linea);border-radius:10px;
+  padding:24px 26px;margin-bottom:22px;
+}
+.tarjeta h3{
+  font-family:var(--serif);font-size:20px;margin:0 0 12px;
+}
+.tarjeta h4{
+  font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--gris);
+  margin:22px 0 8px;font-weight:700;
+}
+.tarjeta p{margin:0 0 12px}
+.tarjeta p:last-child{margin-bottom:0}
+
+.regla{
+  background:var(--tinta);color:#fff;border-radius:8px;padding:18px 22px;margin:16px 0;
+}
+.regla strong{color:#9BE07A}
+.regla .paso{display:flex;gap:12px;margin:8px 0;font-size:15px}
+.regla .paso span:first-child{
+  font-family:var(--mono);color:#9BE07A;min-width:22px;
+}
+
+.formula{
+  font-family:var(--mono);font-size:15.5px;background:var(--tinte);
+  border:1px solid var(--linea);border-radius:6px;padding:12px 16px;margin:12px 0;
+  display:block;max-width:100%;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.aviso{
+  border:1px solid #E9C9B6;background:var(--revisar-suave);border-radius:8px;
+  padding:14px 18px;margin:16px 0;font-size:15px;
+}
+.aviso b{color:var(--revisar)}
+
+/* ---------- ejemplo resuelto ---------- */
+.ejemplo{background:var(--cinta);border:1px dashed var(--linea)}
+.paso-ej{
+  border-top:1px solid var(--linea);padding:14px 0;display:flex;gap:16px;align-items:flex-start;
+}
+.paso-ej:first-of-type{border-top:none}
+.paso-ej .idx{
+  font-family:var(--mono);font-size:12px;background:var(--tinta);color:#fff;
+  width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  flex:0 0 24px;margin-top:2px;
+}
+.paso-ej .cuerpo{flex:1;min-width:0}
+.paso-ej .cuerpo .op{font-family:var(--mono);font-size:15px;color:var(--dato);margin-top:4px;display:block}
+
+/* ---------- práctica ---------- */
+.problema{
+  background:var(--papel);border:1px solid var(--linea);border-radius:10px;
+  margin-bottom:20px;overflow:hidden;
+}
+.problema.resuelto{border-color:var(--verde)}
+.problema > header{
+  padding:18px 24px;border-bottom:1px solid var(--linea);background:var(--tinte);
+  display:flex;gap:14px;align-items:flex-start;
+}
+.problema.resuelto > header{background:#E7F5DE}
+.problema .marca{
+  font-family:var(--mono);font-size:12px;font-weight:700;color:var(--verde-osc);
+  padding-top:2px;white-space:nowrap;
+}
+.problema .enunciado{font-size:15.5px}
+.pasos{padding:8px 24px 22px}
+
+.paso{
+  border-top:1px solid var(--linea);padding:16px 0;opacity:.4;pointer-events:none;
+}
+.paso:first-child{border-top:none}
+.paso.activo{opacity:1;pointer-events:auto}
+.paso.ok{opacity:1;pointer-events:auto}
+.paso .preg{font-size:15px;margin-bottom:10px;display:block}
+.paso .preg .num{font-family:var(--mono);color:var(--gris);margin-right:8px;font-size:13px}
+
+.campo{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.campo input{
+  font-family:var(--mono);font-size:16px;padding:10px 14px;width:190px;
+  border:1.5px solid var(--linea);border-radius:6px;background:#fff;color:var(--tinta);
+}
+.campo input:focus{outline:2px solid var(--verde);outline-offset:1px;border-color:var(--verde)}
+.campo .unidad{font-size:14px;color:var(--gris)}
+.btn{
+  border:none;border-radius:6px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;
+  background:var(--tinta);color:#fff;
+}
+.btn:hover{background:#25392E}
+.btn.fantasma{background:transparent;color:var(--gris);border:1.5px solid var(--linea)}
+.btn.fantasma:hover{background:var(--tinte);color:var(--tinta)}
+.btn:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+
+.opciones{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.opciones button{
+  text-align:left;background:#fff;border:1.5px solid var(--linea);border-radius:6px;
+  padding:11px 15px;font-size:14.5px;cursor:pointer;color:var(--tinta);
+}
+.opciones button:hover{border-color:var(--verde);background:var(--tinte)}
+.opciones button.elegida-ok{border-color:var(--verde);background:#E7F5DE;font-weight:600}
+.opciones button.elegida-mal{border-color:var(--revisar);background:var(--revisar-suave)}
+
+.reaccion{margin-top:12px;font-size:14.5px;border-radius:6px;padding:12px 15px;display:none}
+.reaccion.mostrar{display:block}
+.reaccion.bien{background:#E7F5DE;border:1px solid #B6DFA0}
+.reaccion.mal{background:var(--revisar-suave);border:1px solid #E9C9B6}
+.reaccion.pista{background:#FFF8E6;border:1px solid #EBD9A6}
+.reaccion b{display:block;margin-bottom:3px}
+
+/* ---------- hoja de trabajo ---------- */
+.hoja{
+  background:var(--cinta);border:1px solid var(--linea);border-radius:10px;
+  padding:20px 24px;margin-top:26px;display:none;
+}
+.hoja.mostrar{display:block}
+.hoja h4{
+  font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gris);
+  margin:0 0 14px;font-weight:700;
+}
+.hoja ol{margin:0;padding-left:20px}
+.hoja li{font-family:var(--mono);font-size:14px;margin-bottom:7px;color:var(--tinta)}
+.hoja .final{
+  margin-top:14px;padding-top:14px;border-top:2px solid var(--tinta);
+  font-family:var(--mono);font-size:15px;font-weight:700;
+}
+
+.cierre-mod{
+  background:var(--tinta);color:#fff;border-radius:10px;padding:22px 26px;margin-top:8px;
+  display:none;
+}
+.cierre-mod.mostrar{display:block;animation:entra .4s ease}
+.cierre-mod h3{font-family:var(--serif);font-size:19px;margin:0 0 8px;color:#9BE07A}
+.cierre-mod p{margin:0 0 10px;color:#DCE8DE;font-size:15px}
+.cierre-mod p:last-child{margin-bottom:0}
+
+.navpie{display:flex;justify-content:space-between;gap:14px;margin-top:30px}
+
+/* ---------- resultado ---------- */
+.marcador{
+  background:var(--tinta);color:#fff;border-radius:12px;padding:30px 32px;margin-bottom:22px;
+  display:flex;gap:34px;align-items:center;flex-wrap:wrap;
+}
+.marcador .cifra{font-family:var(--serif);font-size:74px;line-height:1;font-weight:700;color:#9BE07A}
+.marcador .cifra small{font-size:26px;margin-left:2px}
+.marcador .texto{flex:1;min-width:230px}
+.marcador .texto b{display:block;font-size:19px;font-family:var(--serif);margin-bottom:6px}
+.marcador .texto p{margin:0;color:#DCE8DE;font-size:14.5px;line-height:1.55}
+.marcador.parcial .cifra{color:#E4C06A}
+
+.identifica{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.identifica input{
+  font-size:15px;padding:10px 14px;border:1.5px solid var(--linea);border-radius:6px;
+  min-width:280px;flex:1;font-family:inherit;color:var(--tinta);
+}
+.identifica input:focus{outline:2px solid var(--verde);outline-offset:1px;border-color:var(--verde)}
+.identifica label{font-size:14px;color:var(--gris)}
+
+table.notas{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:6px}
+table.notas th{background:var(--tinta);color:#fff;text-align:left;padding:10px 12px;font-size:12.5px;font-weight:700}
+table.notas th.c,table.notas td.c{text-align:center}
+table.notas td{border:1px solid var(--linea);padding:10px 12px;vertical-align:middle}
+table.notas tr:nth-child(even) td{background:var(--tinte)}
+table.notas td.pct{font-family:var(--mono);font-weight:700}
+.barrita{height:7px;background:var(--linea);border-radius:99px;overflow:hidden;min-width:80px}
+.barrita i{display:block;height:100%;background:var(--verde);border-radius:99px}
+.barrita i.medio{background:#E0A800}
+.barrita i.bajo{background:var(--revisar)}
+.pendiente{color:var(--gris);font-style:italic}
+
+/* ---------- portada y cierre general ---------- */
+.portada .cinta-fecha{
+  font-family:var(--mono);font-size:12px;color:var(--gris);
+  border-bottom:1px solid var(--linea);padding-bottom:10px;margin-bottom:22px;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+}
+.portada h2{font-size:38px;margin-bottom:14px}
+.mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:8px}
+.mapa .item{
+  background:var(--papel);border:1px solid var(--linea);border-radius:9px;padding:16px 18px;
+  cursor:pointer;text-align:left;font-family:inherit;font-size:15px;color:var(--tinta);
+}
+.mapa .item:hover{border-color:var(--verde)}
+.mapa .item .n{font-family:var(--mono);font-size:12px;color:var(--verde-osc);display:block;margin-bottom:5px;font-weight:700}
+.mapa .item .t{font-weight:600;display:block;margin-bottom:4px}
+.mapa .item .d{font-size:13px;color:var(--gris);line-height:1.45}
+
+.tabla-scroll{overflow-x:auto;max-width:100%;margin:14px 0}
+table.mini{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px;table-layout:fixed}
+table.mini td,table.mini th{overflow-wrap:anywhere}
+table.mini th{background:var(--tinta);color:#fff;text-align:left;padding:9px 12px;font-size:13px}
+table.mini td{border:1px solid var(--linea);padding:9px 12px}
+table.mini tr:nth-child(even) td{background:var(--tinte)}
+
+@media (max-width:900px){
+  .envoltura{grid-template-columns:1fr}
+  nav{position:static;height:auto;border-right:none;border-bottom:1px solid var(--linea);padding:16px 0}
+  nav a{border-left:none;border-bottom:3px solid transparent}
+  nav a.activo{border-left:none;border-bottom-color:var(--verde)}
+  main{padding:26px 20px 90px;max-width:100%}
+  .avance{width:100%;margin-left:0}
+  .avance .track{flex:1;width:auto}
+  h2{font-size:26px}
+  .portada h2{font-size:29px}
+  .campo input{width:100%;max-width:220px}
+  .problema > header{flex-direction:column;gap:6px}
+  .navpie{flex-direction:column}
+  .navpie .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="barra">
+  <div>
+    <h1>Taller de refuerzo · Razonamiento cuantitativo</h1>
+    <div class="sub">Distribuidora Bahía S.A.S. · Competencia Matemáticas 240201528</div>
+  </div>
+  <div class="avance">
+    <span>Ejercicios resueltos</span>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <b><span id="hechos">0</span>/<span id="totales">0</span></b>
+  </div>
+</div>
+
+<div class="envoltura">
+  <nav id="nav">
+    <div class="rotulo">Contenido</div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<script>
+/* =======================================================================
+   CONTENIDO
+   ======================================================================= */
+const MODULOS = [
+
+/* ---------------- M0 PORTADA ---------------- */
+{
+  id:'inicio', menu:'Cómo funciona', num:'—', portada:true,
+  eyebrow:'Antes de empezar',
+  titulo:'Seis cosas que se nos están atravesando',
+  lead:'Este taller no repasa todo. Trabaja solamente los seis puntos donde el grupo se está trabando, con problemas de la Distribuidora Bahía y resolviendo paso a paso, sin saltos.',
+  html:`
+  <div class="tarjeta">
+    <h3>Cómo trabaja este taller</h3>
+    <p>Cada tema tiene tres partes: la <b>regla</b>, un <b>ejemplo resuelto completo</b> y unos <b>ejercicios que usted resuelve por pasos</b>.</p>
+    <p>En los ejercicios no se pide el resultado final de una. Se pide cada paso por separado. Si un paso está bien, se abre el siguiente. Si está mal, aparece la pista de ese paso específico, no la respuesta.</p>
+    <h4>Cómo escribir los números</h4>
+    <div class="tabla-scroll"><table class="mini">
+      <tr><th>Si la respuesta es…</th><th>Escriba</th><th>También se acepta</th></tr>
+      <tr><td>Un millón cincuenta y cuatro mil</td><td>1054000</td><td>1.054.000</td></tr>
+      <tr><td>Catorce con cinco</td><td>14,5</td><td>14.5</td></tr>
+      <tr><td>Un porcentaje</td><td>Solo el número: 15</td><td>15%</td></tr>
+    </table></div>
+    <p style="font-size:14.5px;color:#66766B">No hay que escribir el signo de pesos ni los puntos de mil. Si los escribe, tampoco pasa nada.</p>
+    <h4>Una advertencia</h4>
+    <p>Se puede pedir la pista las veces que quiera, y no cuenta en contra. Lo que sí conviene es intentar primero: la pista sirve mucho más después de haberse equivocado que antes.</p>
+  </div>
+  <div class="tarjeta">
+    <h3>Los seis temas</h3>
+    <div class="mapa" id="mapa"></div>
+  </div>`
+},
+
+/* ---------------- M1 PRECEDENCIA ---------------- */
+{
+  id:'orden', menu:'Orden de las operaciones', num:'1',
+  eyebrow:'Tema 1',
+  titulo:'Orden de las operaciones',
+  lead:'Cuando en una misma cuenta hay sumas y multiplicaciones, el orden en que se hagan cambia el resultado. Y en una liquidación de comisiones, ese cambio se mide en pesos que alguien deja de recibir.',
+  concepto:`
+  <p>Una expresión matemática no se lee de izquierda a derecha como una frase. Se lee por niveles de prioridad.</p>
+  <div class="regla">
+    <div class="paso"><span>1</span><span>Lo que esté dentro de <strong>paréntesis</strong>, primero.</span></div>
+    <div class="paso"><span>2</span><span>Después las <strong>potencias y raíces</strong>.</span></div>
+    <div class="paso"><span>3</span><span>Después <strong>multiplicaciones y divisiones</strong>, de izquierda a derecha.</span></div>
+    <div class="paso"><span>4</span><span>De último, <strong>sumas y restas</strong>, de izquierda a derecha.</span></div>
+  </div>
+  <p>La regla que más se olvida es la 3: <b>multiplicar va antes que sumar</b>, aunque la suma aparezca escrita primero.</p>
+  <div class="aviso"><b>Por qué importa aquí.</b> La comisión de la Distribuidora se liquida como «un porcentaje de lo vendido MÁS un auxilio fijo». Si alguien suma primero el auxilio y después saca el porcentaje de todo, le está calculando mal el pago a un vendedor.</div>`,
+  ejemplo:{
+    enunciado:'Liquide la comisión de Danilo: le pagan un auxilio fijo de $150.000 más el 4 % de lo que venda. Este mes vendió $3.500.000.',
+    pasos:[
+      {t:'Escribo la expresión completa antes de calcular nada.', op:'150.000 + 3.500.000 × 0,04'},
+      {t:'Miro qué hay: una suma y una multiplicación. Por la regla 3, la multiplicación va primero.', op:'3.500.000 × 0,04 = 140.000'},
+      {t:'Ahora sí hago la suma, que es lo que quedaba.', op:'150.000 + 140.000 = 290.000'},
+      {t:'Compruebo que el resultado tenga sentido: el auxilio solo ya son $150.000, así que el total tiene que ser mayor que eso. Lo es.', op:'Danilo recibe $290.000'}
+    ]
+  },
+  ejercicios:[
+    {
+      marca:'1.1',
+      enunciado:'Lorena tiene un esquema distinto: básico de $800.000 más el 3 % de lo vendido. Vendió $4.200.000 este mes.',
+      pasos:[
+        {p:'¿Cuánto es el 3 % de $4.200.000?', r:126000, u:'pesos', pista:'El 3 % se escribe como 0,03. Multiplique 4.200.000 × 0,03.', exp:'4.200.000 × 0,03 = 126.000'},
+        {p:'Ahora sume el básico. ¿Cuánto se le liquida en total a Lorena?', r:926000, u:'pesos', pista:'Al resultado anterior súmele los $800.000 del básico.', exp:'800.000 + 126.000 = 926.000'}
+      ],
+      cierre:'La multiplicación primero, la suma después. Ese es todo el asunto.'
+    },
+    {
+      marca:'1.2',
+      enunciado:'Otro instructor liquidó lo mismo así: sumó primero el básico a las ventas y después le sacó el 3 % a todo. Hagamos esa cuenta para ver qué pasa.',
+      pasos:[
+        {p:'Primero la suma que él hizo: $800.000 + $4.200.000.', r:5000000, u:'pesos', pista:'Es una suma simple de los dos valores.', exp:'800.000 + 4.200.000 = 5.000.000'},
+        {p:'Ahora el 3 % de ese total. ¿Cuánto le habría liquidado a Lorena?', r:150000, u:'pesos', pista:'5.000.000 × 0,03.', exp:'5.000.000 × 0,03 = 150.000'},
+        {p:'¿Cuánto dinero deja de recibir Lorena con el procedimiento equivocado?', r:776000, u:'pesos', pista:'Réstele a la liquidación correcta del ejercicio 1.1 el valor que acaba de calcular.', exp:'926.000 − 150.000 = 776.000'}
+      ],
+      cierre:'Setecientos setenta y seis mil pesos de diferencia por hacer la cuenta en otro orden. No es un detalle de notación: es el sueldo de alguien.'
+    },
+    {
+      marca:'1.3',
+      enunciado:'La empresa paga dos comisiones distintas en el mismo recibo: el 5 % sobre las ventas de contado, que fueron $2.500.000, y el 2 % sobre las ventas a crédito, que fueron $300.000.',
+      pasos:[
+        {p:'¿Cuánto da la primera multiplicación, la del contado?', r:125000, u:'pesos', pista:'2.500.000 × 0,05.', exp:'2.500.000 × 0,05 = 125.000'},
+        {p:'¿Cuánto da la segunda multiplicación, la del crédito?', r:6000, u:'pesos', pista:'300.000 × 0,02.', exp:'300.000 × 0,02 = 6.000'},
+        {p:'¿Cuánto suma la comisión total del recibo?', r:131000, u:'pesos', pista:'Ahora sí, sume los dos resultados anteriores.', exp:'125.000 + 6.000 = 131.000'}
+      ],
+      cierre:'Cuando hay varias multiplicaciones, se resuelven todas antes de empezar a sumar.'
+    },
+    {
+      marca:'1.4',
+      enunciado:'Un vendedor del Plan A recibe $900.000 fijos más $1.200 por cada unidad colocada. Este mes colocó 500 unidades.',
+      pasos:[
+        {p:'¿Cuánto suma la parte que depende de las unidades?', r:600000, u:'pesos', pista:'1.200 pesos por cada una de las 500 unidades: 1.200 × 500.', exp:'1.200 × 500 = 600.000'},
+        {p:'¿Cuánto recibe en total?', r:1500000, u:'pesos', pista:'Súmele los $900.000 fijos.', exp:'900.000 + 600.000 = 1.500.000'}
+      ],
+      cierre:'Este número le va a sonar: $1.500.000 en 500 unidades es exactamente el punto donde los tres planes de comisión de la empresa pagan lo mismo.'
+    }
+  ]
+},
+
+/* ---------------- M2 PORCENTAJES ---------------- */
+{
+  id:'porcentajes', menu:'Descuentos y aumentos', num:'2',
+  eyebrow:'Tema 2',
+  titulo:'Descuentos y aumentos',
+  lead:'Un porcentaje siempre es un porcentaje DE algo. La primera pregunta nunca es cuánto, sino de qué.',
+  concepto:`
+  <p>Por ciento quiere decir «de cada cien». Un 20 % es 20 de cada 100, o sea 0,20 de lo que sea que estemos midiendo.</p>
+  <h4>Los dos caminos</h4>
+  <p>Todo descuento y todo aumento se puede resolver de dos maneras. Las dos dan lo mismo, pero la segunda es más rápida y se equivoca menos.</p>
+  <span class="formula">Camino largo:  calcular el porcentaje  →  restarlo (o sumarlo) al valor original</span>
+  <span class="formula">Camino corto:  multiplicar el valor original por un solo factor</span>
+  <div class="regla">
+    <div class="paso"><span>↓</span><span>Para un <strong>descuento</strong> del d %, el factor es <strong>(1 − d/100)</strong>. Un 20 % de descuento es multiplicar por 0,80.</span></div>
+    <div class="paso"><span>↑</span><span>Para un <strong>aumento</strong> del a %, el factor es <strong>(1 + a/100)</strong>. Un 8 % de aumento es multiplicar por 1,08.</span></div>
+  </div>
+  <div class="aviso"><b>El error más frecuente.</b> Confundir «cuánto vale el descuento» con «cuánto tengo que pagar». Son dos preguntas distintas y casi siempre le preguntan la segunda.</div>`,
+  ejemplo:{
+    enunciado:'Un tendero compra $850.000 en mercancía y tiene derecho a un 20 % de descuento. ¿Cuánto vale el descuento y cuánto tiene que pagar?',
+    pasos:[
+      {t:'Identifico de qué es el porcentaje. Es de los $850.000, que es el valor de la compra.', op:'Base = 850.000'},
+      {t:'Calculo cuánto vale el descuento: el 20 % de la base.', op:'850.000 × 0,20 = 170.000'},
+      {t:'Calculo cuánto paga: al valor original le quito el descuento.', op:'850.000 − 170.000 = 680.000'},
+      {t:'Compruebo por el camino corto: el factor de un 20 % de descuento es 1 − 0,20 = 0,80.', op:'850.000 × 0,80 = 680.000 ✓'}
+    ]
+  },
+  ejercicios:[
+    {
+      marca:'2.1',
+      enunciado:'Un cliente hace un pedido de $1.240.000 y la empresa le concede un 15 % de descuento por volumen.',
+      pasos:[
+        {p:'¿Cuánto vale el descuento?', r:186000, u:'pesos', pista:'1.240.000 × 0,15.', exp:'1.240.000 × 0,15 = 186.000'},
+        {p:'¿Cuánto tiene que pagar el cliente?', r:1054000, u:'pesos', pista:'Al valor del pedido réstele el descuento que acaba de calcular.', exp:'1.240.000 − 186.000 = 1.054.000'},
+        {p:'Compruébelo por el camino corto: ¿por cuál factor hay que multiplicar $1.240.000 para llegar directo a lo que se paga?', r:0.85, u:'', pista:'Para un descuento del 15 %, el factor es 1 − 0,15.', exp:'1 − 0,15 = 0,85 · Y en efecto: 1.240.000 × 0,85 = 1.054.000'}
+      ],
+      cierre:'Fíjese que el descuento ($186.000) y lo que se paga ($1.054.000) son números completamente distintos. Cuando le pregunten, lea bien cuál de los dos le están pidiendo.'
+    },
+    {
+      marca:'2.2',
+      enunciado:'El proveedor avisa que un producto que hoy cuesta $25.000 va a subir un 8 %.',
+      pasos:[
+        {p:'¿Cuánto es el aumento en pesos?', r:2000, u:'pesos', pista:'25.000 × 0,08.', exp:'25.000 × 0,08 = 2.000'},
+        {p:'¿Cuál será el precio nuevo?', r:27000, u:'pesos', pista:'Al precio de hoy súmele el aumento. Es un aumento, así que suma, no resta.', exp:'25.000 + 2.000 = 27.000'},
+        {p:'¿Cuál es el factor único que lleva del precio viejo al nuevo de una sola vez?', r:1.08, u:'', pista:'Para un aumento del 8 %, el factor es 1 + 0,08.', exp:'1 + 0,08 = 1,08 · Y en efecto: 25.000 × 1,08 = 27.000'}
+      ],
+      cierre:'Descuento: el factor es menor que 1. Aumento: el factor es mayor que 1. Si le da al revés, revise el signo.'
+    },
+    {
+      marca:'2.3',
+      enunciado:'Un cliente pagó $76.500 por un pedido al que ya le habían aplicado un 15 % de descuento. La gerencia quiere saber cuál era el precio antes del descuento.',
+      pasos:[
+        {p:'Los $76.500 son el resultado de multiplicar el precio original por un factor. ¿Cuál es ese factor?', r:0.85, u:'', pista:'Es un descuento del 15 %, así que el factor es 1 − 0,15.', exp:'Factor = 0,85'},
+        {p:'Si multiplicar por 0,85 dio 76.500, ¿qué operación deshace esa multiplicación para volver al precio original?', tipo:'opcion', opciones:['Sumar 0,85','Multiplicar otra vez por 0,85','Dividir entre 0,85','Multiplicar por 1,15'], r:2, pista:'Lo contrario de multiplicar es dividir. Y ojo con la última opción: multiplicar por 1,15 no devuelve al punto de partida.', exp:'Se divide entre el factor. Multiplicar por 1,15 no sirve, porque el 15 % del precio original y el 15 % del precio con descuento no son la misma cantidad de pesos.'},
+        {p:'Entonces, ¿cuál era el precio antes del descuento?', r:90000, u:'pesos', pista:'76.500 ÷ 0,85.', exp:'76.500 ÷ 0,85 = 90.000'},
+        {p:'Verifiquemos: ¿cuánto es el 15 % de $90.000?', r:13500, u:'pesos', pista:'90.000 × 0,15.', exp:'90.000 × 0,15 = 13.500 · Y 90.000 − 13.500 = 76.500 ✓ Cuadra.'}
+      ],
+      cierre:'Este ejercicio es el que más cuesta del tema, porque hay que ir al revés. La clave es reconocer que el precio pagado ya trae el factor adentro, y para sacarlo hay que dividir.'
+    },
+    {
+      marca:'2.4',
+      enunciado:'Una factura de $1.000.000 recibe primero un 10 % de descuento por pronto pago y después un 5 % adicional sobre el saldo por ser cliente antiguo.',
+      pasos:[
+        {p:'¿Cuánto queda la factura después del primer descuento del 10 %?', r:900000, u:'pesos', pista:'1.000.000 × 0,90.', exp:'1.000.000 × 0,90 = 900.000'},
+        {p:'Ahora el 5 % adicional. Ojo: se aplica sobre el saldo, no sobre el valor original. ¿Cuánto queda?', r:855000, u:'pesos', pista:'900.000 × 0,95. El 5 % se calcula sobre 900.000, no sobre 1.000.000.', exp:'900.000 × 0,95 = 855.000'},
+        {p:'En total el cliente se ahorró $145.000. ¿A qué porcentaje de descuento equivale eso sobre el valor original? Escriba solo el número.', r:14.5, u:'%', pista:'145.000 ÷ 1.000.000 y el resultado multiplíquelo por 100.', exp:'145.000 ÷ 1.000.000 = 0,145 = 14,5 %'},
+        {p:'Entonces, ¿un 10 % seguido de un 5 % es lo mismo que un 15 % de una vez?', tipo:'opcion', opciones:['Sí, es exactamente lo mismo','No: da menos descuento del que uno esperaría','No: da más descuento del que uno esperaría'], r:1, pista:'Compare el 14,5 % que acaba de calcular con el 15 %.', exp:'No. Da 14,5 %, o sea menos. El segundo descuento se aplica sobre un valor que ya bajó, así que rinde menos.'}
+      ],
+      cierre:'Los descuentos no se suman: se encadenan. Si alguien en una negociación le ofrece «10 y 5 adicional» y usted lo anota como 15, está regalando medio punto de margen.'
+    }
+  ]
+},
+
+/* ---------------- M3 PUNTOS PORCENTUALES ---------------- */
+{
+  id:'puntos', menu:'Porcentaje y puntos porcentuales', num:'3',
+  eyebrow:'Tema 3',
+  titulo:'Porcentaje y puntos porcentuales',
+  lead:'Cuando lo que cambia es un porcentaje, hay dos formas distintas de decir cuánto cambió. Y llevan a conclusiones muy distintas.',
+  concepto:`
+  <p>Suponga que el margen de la empresa pasó del 18 % al 23 %. ¿Cuánto subió? Hay dos respuestas y las dos son correctas, pero responden a preguntas distintas.</p>
+  <div class="regla">
+    <div class="paso"><span>−</span><span><strong>Puntos porcentuales.</strong> Se restan los dos porcentajes: 23 − 18 = 5. Subió <strong>5 puntos porcentuales</strong>. Mide la diferencia absoluta.</span></div>
+    <div class="paso"><span>÷</span><span><strong>Variación relativa.</strong> Se divide el cambio entre el valor inicial: 5 ÷ 18 = 0,278. Subió <strong>27,8 %</strong>. Mide qué tanto creció respecto de lo que era.</span></div>
+  </div>
+  <p>Un cambio de 18 % a 23 % es a la vez «5 puntos porcentuales» y «un aumento del 27,8 %». No son dos cuentas distintas: son dos maneras de mirar la misma cuenta.</p>
+  <div class="aviso"><b>Dónde se usa cada una.</b> Los puntos porcentuales se usan para reportar participación de mercado, márgenes y tasas. La variación relativa se usa cuando se quiere mostrar el crecimiento. En un informe de gestión, decir «5 %» donde eran «5 puntos» es un error que cambia la lectura del resultado.</div>`,
+  ejemplo:{
+    enunciado:'La participación de mercado de la Distribuidora en la zona Sur pasó del 12 % al 15 %. Exprese el cambio de las dos maneras.',
+    pasos:[
+      {t:'En puntos porcentuales: resto los dos valores.', op:'15 − 12 = 3 puntos porcentuales'},
+      {t:'En variación relativa: divido el cambio entre el valor de partida.', op:'3 ÷ 12 = 0,25'},
+      {t:'Lo paso a porcentaje.', op:'0,25 × 100 = 25 %'},
+      {t:'La frase correcta para un informe.', op:'«Subió 3 puntos porcentuales, un crecimiento del 25 %»'}
+    ]
+  },
+  ejercicios:[
+    {
+      marca:'3.1',
+      enunciado:'El margen de contribución de la línea de aseo pasó del 20 % al 25 %.',
+      pasos:[
+        {p:'¿Cuántos puntos porcentuales subió? Escriba solo el número.', r:5, u:'puntos', pista:'Es una resta: 25 − 20.', exp:'25 − 20 = 5 puntos porcentuales'},
+        {p:'¿A qué variación relativa equivale? Escriba solo el número del porcentaje.', r:25, u:'%', pista:'Divida el cambio (5) entre el valor inicial (20) y multiplique por 100.', exp:'5 ÷ 20 = 0,25 → 25 %'}
+      ],
+      cierre:'Curiosamente aquí los dos números son distintos aunque se parezcan: 5 puntos porcentuales que equivalen a un aumento del 25 %.'
+    },
+    {
+      marca:'3.2',
+      enunciado:'La participación de la empresa en la zona Norte bajó del 8 % al 6 %.',
+      pasos:[
+        {p:'¿Cuántos puntos porcentuales cayó? Escriba el número sin signo.', r:2, u:'puntos', pista:'8 − 6.', exp:'Cayó 2 puntos porcentuales'},
+        {p:'¿A qué caída relativa equivale? Escriba solo el número del porcentaje, sin signo.', r:25, u:'%', pista:'Divida la caída (2) entre el valor inicial (8) y multiplique por 100.', exp:'2 ÷ 8 = 0,25 → cayó 25 %'}
+      ],
+      cierre:'Perder 2 puntos suena poco. Perder la cuarta parte de la participación suena grave. Son el mismo hecho. Por eso conviene saber cuál de los dos le están mostrando en un informe.'
+    },
+    {
+      marca:'3.3',
+      enunciado:'La gerencia anuncia: «Subimos la comisión de los vendedores del 3 % al 5 %».',
+      pasos:[
+        {p:'¿De cuántos puntos porcentuales fue el aumento?', r:2, u:'puntos', pista:'5 − 3.', exp:'2 puntos porcentuales'},
+        {p:'¿Qué porcentaje más de comisión están ganando ahora los vendedores respecto de antes? Escriba el número redondeado a un decimal.', r:66.7, tol:0.4, u:'%', pista:'Divida 2 entre 3 y multiplique por 100.', exp:'2 ÷ 3 = 0,667 → 66,7 %'},
+        {p:'Un vendedor que antes ganaba $120.000 de comisión, ¿cuánto gana ahora con el mismo nivel de ventas?', r:200000, u:'pesos', pista:'Si antes el 3 % daba 120.000, entonces cada punto porcentual vale 40.000. Ahora son 5 puntos.', exp:'120.000 ÷ 3 = 40.000 por punto · 40.000 × 5 = 200.000'}
+      ],
+      cierre:'«Subimos 2 puntos» y «les subimos la comisión un 67 %» describen exactamente la misma decisión. La segunda frase es la que va en el comunicado a los vendedores.'
+    }
+  ]
+},
+
+/* ---------------- M4 REGLA DE TRES SIMPLE ---------------- */
+{
+  id:'regla3', menu:'Regla de tres simple', num:'4',
+  eyebrow:'Tema 4',
+  titulo:'Regla de tres simple: directa e inversa',
+  lead:'No hay que memorizar dos fórmulas. Hay que hacerse una sola pregunta antes de escribir nada.',
+  concepto:`
+  <div class="regla">
+    <div class="paso"><span>?</span><span>Si una cantidad <strong>aumenta</strong>, ¿la otra <strong>sube</strong> o <strong>baja</strong>?</span></div>
+    <div class="paso"><span>↗</span><span>Si sube junto con ella → <strong>proporcionalidad directa</strong>.</span></div>
+    <div class="paso"><span>↘</span><span>Si baja cuando la otra sube → <strong>proporcionalidad inversa</strong>.</span></div>
+  </div>
+  <h4>Directa</h4>
+  <p>Más vendedores, más unidades colocadas. Más unidades compradas, más plata pagada. Lo que se conserva es el <b>valor por unidad</b>.</p>
+  <span class="formula">Estrategia:  averiguar cuánto vale UNO  →  multiplicar por los que sean</span>
+  <h4>Inversa</h4>
+  <p>Más auxiliares, menos horas para el mismo pedido. Más camiones, menos viajes cada uno. Lo que se conserva es el <b>trabajo total</b>.</p>
+  <span class="formula">Estrategia:  calcular el TRABAJO TOTAL  →  repartirlo entre los que sean</span>
+  <div class="aviso"><b>El error clásico.</b> Aplicarle regla de tres directa a una situación inversa. Si el resultado le da que ocho auxiliares se demoran más que seis en el mismo pedido, algo se invirtió: devuélvase.</div>`,
+  ejemplo:{
+    enunciado:'Seis auxiliares alistan un pedido en 8 horas. Si se asignan ocho auxiliares con el mismo rendimiento, ¿cuánto tardarían?',
+    pasos:[
+      {t:'Me hago la pregunta: si aumento los auxiliares, ¿el tiempo sube o baja? Baja. Entonces es inversa.', op:'Proporcionalidad INVERSA'},
+      {t:'Calculo el trabajo total, que es lo que no cambia. Se mide en horas-auxiliar.', op:'6 auxiliares × 8 horas = 48 horas-auxiliar'},
+      {t:'Reparto ese trabajo entre los ocho auxiliares nuevos.', op:'48 ÷ 8 = 6 horas'},
+      {t:'Reviso que tenga sentido: puse más gente y se demoró menos. Correcto.', op:'8 auxiliares tardan 6 horas'}
+    ]
+  },
+  ejercicios:[
+    {
+      marca:'4.1',
+      enunciado:'Cuatro vendedores colocan 120 unidades en un día de ruta.',
+      pasos:[
+        {p:'Si aumento el número de vendedores, ¿las unidades colocadas suben o bajan?', tipo:'opcion', opciones:['Suben: es proporcionalidad directa','Bajan: es proporcionalidad inversa'], r:0, pista:'Más gente vendiendo con el mismo rendimiento coloca más producto, no menos.', exp:'Directa: más vendedores, más unidades.'},
+        {p:'¿Cuántas unidades coloca cada vendedor en un día?', r:30, u:'unidades', pista:'120 ÷ 4.', exp:'120 ÷ 4 = 30 unidades por vendedor'},
+        {p:'¿Cuántas unidades colocarían siete vendedores al mismo ritmo?', r:210, u:'unidades', pista:'30 unidades cada uno, por 7 vendedores.', exp:'30 × 7 = 210 unidades'}
+      ],
+      cierre:'En la directa, el atajo es siempre el mismo: averigüe cuánto vale uno y multiplique.'
+    },
+    {
+      marca:'4.2',
+      enunciado:'Tres camiones hacen 12 viajes cada uno para repartir toda la mercancía del mes.',
+      pasos:[
+        {p:'Si aumento el número de camiones, ¿los viajes que hace cada uno suben o bajan?', tipo:'opcion', opciones:['Suben: es proporcionalidad directa','Bajan: es proporcionalidad inversa'], r:1, pista:'La mercancía del mes es la misma. Si hay más camiones para repartirla, a cada uno le tocan menos viajes.', exp:'Inversa: más camiones, menos viajes cada uno.'},
+        {p:'¿Cuántos viajes hay que hacer en total para repartir toda la mercancía?', r:36, u:'viajes', pista:'3 camiones × 12 viajes cada uno.', exp:'3 × 12 = 36 viajes en total'},
+        {p:'Si se consigue un cuarto camión, ¿cuántos viajes le tocan a cada uno?', r:9, u:'viajes', pista:'Reparta los 36 viajes entre 4 camiones.', exp:'36 ÷ 4 = 9 viajes cada uno'}
+      ],
+      cierre:'En la inversa, el atajo también es uno solo: calcule el total del trabajo y repártalo.'
+    },
+    {
+      marca:'4.3',
+      enunciado:'Clasifique estas cuatro situaciones de la empresa antes de resolver nada.',
+      pasos:[
+        {p:'Más unidades vende un vendedor, más comisión recibe.', tipo:'opcion', opciones:['Directa','Inversa'], r:0, pista:'¿La comisión sube o baja cuando suben las ventas?', exp:'Directa.'},
+        {p:'Más días de plazo le dan al cliente, menos cuota mensual paga.', tipo:'opcion', opciones:['Directa','Inversa'], r:1, pista:'La deuda total es la misma; repartida en más cuotas, cada cuota es menor.', exp:'Inversa.'},
+        {p:'Más metros de góndola, más productos caben exhibidos.', tipo:'opcion', opciones:['Directa','Inversa'], r:0, pista:'¿Caben más o menos productos si hay más espacio?', exp:'Directa.'},
+        {p:'Más impresoras trabajando, menos tiempo toma imprimir todos los catálogos.', tipo:'opcion', opciones:['Directa','Inversa'], r:1, pista:'El trabajo de imprimir es el mismo; repartido entre más máquinas, toma menos tiempo.', exp:'Inversa.'}
+      ],
+      cierre:'Clasificar antes de calcular ahorra la mayoría de los errores. Treinta segundos de pregunta evitan una respuesta absurda.'
+    },
+    {
+      marca:'4.4',
+      enunciado:'Cinco impresoras imprimen todos los catálogos de la campaña en 6 horas. Se dañan dos y quedan solamente tres trabajando.',
+      pasos:[
+        {p:'¿Qué tipo de proporcionalidad es?', tipo:'opcion', opciones:['Directa','Inversa'], r:1, pista:'Menos impresoras para el mismo trabajo: el tiempo sube.', exp:'Inversa.'},
+        {p:'¿Cuál es el trabajo total, medido en horas-impresora?', r:30, u:'horas-impresora', pista:'5 impresoras × 6 horas.', exp:'5 × 6 = 30 horas-impresora'},
+        {p:'¿Cuánto van a demorarse las tres impresoras que quedan?', r:10, u:'horas', pista:'Reparta las 30 horas-impresora entre 3 máquinas.', exp:'30 ÷ 3 = 10 horas'}
+      ],
+      cierre:'Menos máquinas y más tiempo. Si le hubiera dado menos de 6 horas, la señal de alarma tenía que sonar sola.'
+    }
+  ]
+},
+
+/* ---------------- M5 REGLA DE TRES COMPUESTA ---------------- */
+{
+  id:'compuesta', menu:'Regla de tres compuesta', num:'5',
+  eyebrow:'Tema 5',
+  titulo:'Regla de tres compuesta',
+  lead:'Cuando cambian dos cosas al mismo tiempo, no hay que inventar una fórmula nueva. Hay que analizar una cosa a la vez.',
+  concepto:`
+  <p>Hasta ahora solo cambiaba una cantidad. Ahora pueden cambiar dos: los obreros y las horas, los vendedores y los días, los auxiliares y las cajas. La técnica es tratar cada una por separado y después juntar los efectos.</p>
+  <div class="regla">
+    <div class="paso"><span>1</span><span>Escriba los datos en una tabla y <strong>marque cuál es la incógnita</strong>.</span></div>
+    <div class="paso"><span>2</span><span>Tape mentalmente las demás columnas y pregunte, <strong>una por una</strong>: esta cantidad frente a la incógnita, ¿es directa o inversa?</span></div>
+    <div class="paso"><span>3</span><span>Arme un <strong>factor por cada columna</strong>. Si es directa, va el número nuevo arriba. Si es inversa, va el número viejo arriba.</span></div>
+    <div class="paso"><span>4</span><span>Multiplique el valor conocido por <strong>todos los factores</strong>.</span></div>
+  </div>
+  <div class="aviso"><b>La única parte delicada.</b> Es el paso 2. Al analizar una columna hay que suponer que las demás no cambian, aunque en el problema sí cambien. De a una.</div>`,
+  ejemplo:{
+    enunciado:'Tres obreros hacen 10 trabajos en 24 horas. ¿Cuántos trabajos harían 9 obreros en 16 horas?',
+    pasos:[
+      {t:'Organizo los datos y marco la incógnita, que son los trabajos.', op:'3 obreros · 10 trabajos · 24 horas  →  9 obreros · ¿? trabajos · 16 horas'},
+      {t:'Columna OBREROS frente a trabajos, suponiendo las horas fijas: más obreros hacen más trabajos. Es directa, así que el número nuevo va arriba.', op:'Factor obreros = 9/3 = 3'},
+      {t:'Columna HORAS frente a trabajos, suponiendo los obreros fijos: más horas producen más trabajos. También es directa, número nuevo arriba.', op:'Factor horas = 16/24 = 2/3'},
+      {t:'Multiplico el valor conocido por los dos factores.', op:'10 × 3 × 2/3 = 20 trabajos'},
+      {t:'Reviso: tripliqué los obreros pero recorté las horas a dos tercios. El resultado tenía que subir, pero no triplicarse. Cuadra.', op:'9 obreros en 16 horas hacen 20 trabajos'}
+    ]
+  },
+  ejercicios:[
+    {
+      marca:'5.1',
+      enunciado:'Tres obreros hacen 10 trabajos en 24 horas. ¿Cuántos trabajos harían nueve obreros en esas mismas 24 horas?',
+      pasos:[
+        {p:'Las horas no cambian: siguen siendo 24. ¿Cuántas columnas están cambiando realmente en este problema?', tipo:'opcion', opciones:['Dos: los obreros y las horas','Una sola: los obreros'], r:1, pista:'Compare el antes y el después. Las horas son 24 en los dos casos.', exp:'Solo una. Aunque el enunciado mencione tres cantidades, las horas no cambian, así que esto se resuelve como una regla de tres simple.'},
+        {p:'¿Cuál es el factor de los obreros?', r:3, u:'', pista:'Se pasa de 3 obreros a 9. Divida 9 entre 3.', exp:'9 ÷ 3 = 3. Es directa: el triple de obreros hace el triple de trabajos.'},
+        {p:'¿Cuántos trabajos hacen los nueve obreros en 24 horas?', r:30, u:'trabajos', pista:'Multiplique los 10 trabajos por el factor 3.', exp:'10 × 3 = 30 trabajos'}
+      ],
+      cierre:'Ojo con este tipo de enunciado: nombra tres cantidades pero solo una cambia. Antes de armar la compuesta, revise siempre qué se está moviendo de verdad.'
+    },
+    {
+      marca:'5.2',
+      enunciado:'Cuatro vendedores atienden 240 clientes en 6 días de ruta. La empresa quiere saber cuántos clientes atenderían seis vendedores en 8 días.',
+      pasos:[
+        {p:'Columna VENDEDORES frente a clientes atendidos, con los días fijos: ¿directa o inversa?', tipo:'opcion', opciones:['Directa','Inversa'], r:0, pista:'Más vendedores en el mismo tiempo atienden más clientes.', exp:'Directa.'},
+        {p:'Columna DÍAS frente a clientes atendidos, con los vendedores fijos: ¿directa o inversa?', tipo:'opcion', opciones:['Directa','Inversa'], r:0, pista:'Más días de ruta permiten atender más clientes.', exp:'Directa también.'},
+        {p:'¿Cuál es el factor de los vendedores? Escriba el resultado como decimal.', r:1.5, u:'', pista:'Se pasa de 4 a 6 vendedores. Es directa, así que 6 ÷ 4.', exp:'6 ÷ 4 = 1,5'},
+        {p:'¿Cuál es el factor de los días? Escriba el resultado como decimal con dos cifras.', r:1.33, tol:0.02, u:'', pista:'Se pasa de 6 a 8 días. Es directa, así que 8 ÷ 6.', exp:'8 ÷ 6 = 1,333…'},
+        {p:'¿Cuántos clientes atenderían seis vendedores en 8 días?', r:480, tol:2, u:'clientes', pista:'240 × 1,5 × 1,333…', exp:'240 × 1,5 × 4/3 = 480 clientes'}
+      ],
+      cierre:'Aquí las dos columnas eran directas, así que las dos empujaron el resultado hacia arriba: se duplicó.'
+    },
+    {
+      marca:'5.3',
+      enunciado:'Cinco auxiliares empacan 1.000 cajas en 4 horas. ¿Cuántas horas necesitarían ocho auxiliares para empacar 2.000 cajas?',
+      pasos:[
+        {p:'Ahora la incógnita son las HORAS. Columna auxiliares frente a horas, con las cajas fijas: ¿directa o inversa?', tipo:'opcion', opciones:['Directa','Inversa'], r:1, pista:'Más auxiliares empacando la misma cantidad de cajas se demoran menos.', exp:'Inversa. Por eso el número viejo va arriba.'},
+        {p:'Columna cajas frente a horas, con los auxiliares fijos: ¿directa o inversa?', tipo:'opcion', opciones:['Directa','Inversa'], r:0, pista:'Más cajas por empacar toma más tiempo.', exp:'Directa. El número nuevo va arriba.'},
+        {p:'¿Cuál es el factor de los auxiliares? Como es inversa, el número viejo va arriba. Escríbalo como decimal.', r:0.625, tol:0.005, u:'', pista:'5 ÷ 8, no 8 ÷ 5.', exp:'5 ÷ 8 = 0,625'},
+        {p:'¿Cuál es el factor de las cajas?', r:2, u:'', pista:'Es directa: 2.000 ÷ 1.000.', exp:'2.000 ÷ 1.000 = 2'},
+        {p:'¿Cuántas horas necesitan los ocho auxiliares?', r:5, u:'horas', pista:'4 × 0,625 × 2.', exp:'4 × 0,625 × 2 = 5 horas'}
+      ],
+      cierre:'Un factor empujó hacia abajo (más gente) y el otro hacia arriba (más cajas). Ganó el de las cajas, y por eso el tiempo subió de 4 a 5 horas en vez de bajar.'
+    }
+  ]
+},
+
+/* ---------------- M7 RESULTADO ---------------- */
+/* (se define abajo, después del tema 6) */
+
+/* ---------------- M6 PLANTEAR ECUACIONES ---------------- */
+{
+  id:'ecuaciones', menu:'Plantear ecuaciones', num:'6',
+  eyebrow:'Tema 6',
+  titulo:'Plantear una ecuación',
+  lead:'La mayoría de los problemas no se pierden resolviendo la ecuación, sino escribiéndola. Este es el método para escribirla sin adivinar.',
+  concepto:`
+  <div class="regla">
+    <div class="paso"><span>1</span><span><strong>¿Qué me están preguntando?</strong> Esa es la incógnita. Póngale una letra y escriba en qué se mide.</span></div>
+    <div class="paso"><span>2</span><span><strong>Nombre todas las letras.</strong> Una letra sin definir no sirve para nada. «u = unidades vendidas en el mes» sí; «u» solo, no.</span></div>
+    <div class="paso"><span>3</span><span><strong>Traduzca frase por frase.</strong> Cada oración del enunciado suele ser una relación matemática. Vaya una a la vez.</span></div>
+    <div class="paso"><span>4</span><span><strong>Resuelva y verifique.</strong> Reemplace el resultado en el enunciado original y compruebe que la historia cuadra.</span></div>
+  </div>
+  <h4>El diccionario básico</h4>
+  <div class="tabla-scroll"><table class="mini">
+    <tr><th>Cuando el enunciado dice…</th><th>Se escribe…</th></tr>
+    <tr><td>«el doble de x», «el triple de x»</td><td>2x · 3x</td></tr>
+    <tr><td>«dos más que x»</td><td>x + 2</td></tr>
+    <tr><td>«el 30 % de x»</td><td>0,30x</td></tr>
+    <tr><td>«x aumentado en un 30 %»</td><td>x + 0,30x, o bien 1,30x</td></tr>
+    <tr><td>«entre los dos suman 480»</td><td>x + y = 480</td></tr>
+    <tr><td>«repartido entre los días»</td><td>x ÷ d</td></tr>
+  </table></div>
+  <div class="aviso"><b>El error más común.</b> Confundir «el triple» con «tres más». «El triple de x» es 3x; «tres más que x» es x + 3. No se parecen en nada.</div>`,
+  ejemplo:{
+    enunciado:'Entre dos vendedores colocaron 480 unidades. Uno colocó el triple del otro. ¿Cuántas colocó cada uno?',
+    pasos:[
+      {t:'Paso 1 y 2. Me preguntan cuántas colocó cada uno, así que necesito dos letras y las defino.', op:'x = unidades del que colocó menos\ny = unidades del que colocó más'},
+      {t:'Paso 3. Traduzco la primera frase: entre los dos colocaron 480.', op:'x + y = 480'},
+      {t:'Paso 3. Traduzco la segunda frase: uno colocó el triple del otro.', op:'y = 3x'},
+      {t:'Paso 4. Como sé que y vale 3x, lo reemplazo en la primera ecuación.', op:'x + 3x = 480  →  4x = 480'},
+      {t:'Despejo x.', op:'x = 480 ÷ 4 = 120'},
+      {t:'Y con x hallo y.', op:'y = 3 × 120 = 360'},
+      {t:'Verifico contra el enunciado original: ¿suman 480? ¿Uno es el triple del otro? Sí a las dos.', op:'120 + 360 = 480 ✓   360 = 3 × 120 ✓'}
+    ]
+  },
+  ejercicios:[
+    {
+      marca:'6.1',
+      enunciado:'Un vendedor del Plan B recibe $600.000 fijos más $1.500 por cada unidad que coloque. Quiere saber cuántas unidades tiene que vender para llevarse $1.200.000 en el mes.',
+      pasos:[
+        {p:'¿Qué representa la letra u en este problema?', tipo:'opcion', opciones:['El pago total del mes','Las unidades que coloca en el mes','Los $1.500 que le pagan por unidad'], r:1, pista:'La incógnita es lo que le están preguntando: cuántas unidades.', exp:'u = unidades colocadas en el mes. Esa es la incógnita.'},
+        {p:'Escriba la ecuación del pago total. Si el pago total es T, ¿cuál de estas es correcta?', tipo:'opcion', opciones:['T = 600.000 × 1.500u','T = 600.000 + 1.500u','T = (600.000 + 1.500) × u','T = 1.500 + 600.000u'], r:1, pista:'Los $600.000 se reciben una sola vez. Los $1.500 se reciben por cada unidad, así que van multiplicando a u.', exp:'T = 600.000 + 1.500u'},
+        {p:'Como queremos que T sea 1.200.000, la ecuación queda 600.000 + 1.500u = 1.200.000. ¿Cuánto vale 1.500u?', r:600000, u:'pesos', pista:'Pase los 600.000 al otro lado restando: 1.200.000 − 600.000.', exp:'1.500u = 1.200.000 − 600.000 = 600.000'},
+        {p:'Entonces, ¿cuántas unidades tiene que colocar?', r:400, u:'unidades', pista:'600.000 ÷ 1.500.', exp:'u = 600.000 ÷ 1.500 = 400 unidades'},
+        {p:'Verifiquemos. Si coloca 400 unidades, ¿cuánto recibe en total?', r:1200000, u:'pesos', pista:'600.000 + 1.500 × 400.', exp:'600.000 + 600.000 = 1.200.000 ✓ Cuadra con lo que quería ganar.'}
+      ],
+      cierre:'Verificar no es un paso opcional para quedar bien. Es lo que le avisa que se equivocó antes de llevarle el número a la gerencia.'
+    },
+    {
+      marca:'6.2',
+      enunciado:'Dos zonas colocaron entre las dos 360 unidades. La zona Sur colocó 40 unidades más que la zona Norte.',
+      pasos:[
+        {p:'Si x son las unidades de la zona Norte, ¿cómo se escriben las de la zona Sur?', tipo:'opcion', opciones:['40x','x + 40','x − 40','40 − x'], r:1, pista:'«Cuarenta más que x» es una suma, no una multiplicación.', exp:'Sur = x + 40'},
+        {p:'Escriba la ecuación de la suma y despeje. ¿Cuánto vale x, o sea las unidades de la zona Norte?', r:160, u:'unidades', pista:'x + (x + 40) = 360, o sea 2x + 40 = 360. Reste 40 y divida entre 2.', exp:'2x + 40 = 360 → 2x = 320 → x = 160'},
+        {p:'¿Cuántas unidades colocó la zona Sur?', r:200, u:'unidades', pista:'x + 40, con x = 160.', exp:'160 + 40 = 200 unidades'},
+        {p:'Verifiquemos: ¿cuánto suman las dos zonas?', r:360, u:'unidades', pista:'160 + 200.', exp:'160 + 200 = 360 ✓ Y en efecto Sur tiene 40 más que Norte.'}
+      ],
+      cierre:'Compare este ejercicio con el ejemplo resuelto: allá era «el triple», aquí es «40 más». Una letra de diferencia en el enunciado, dos ecuaciones distintas.'
+    },
+    {
+      marca:'6.3',
+      enunciado:'La empresa fija el precio de venta sumándole al costo un 30 % de ese mismo costo. Un producto se está vendiendo en $45.500 y la gerencia quiere saber cuánto costó.',
+      pasos:[
+        {p:'Si C es el costo, ¿cómo se escribe el precio de venta?', tipo:'opcion', opciones:['P = C + 30','P = C + 0,30C','P = 0,30C','P = C − 0,30C'], r:1, pista:'El 30 % es del costo, no 30 pesos. Y se suma al costo, no lo reemplaza.', exp:'P = C + 0,30C'},
+        {p:'Esa expresión se puede simplificar a un solo factor. ¿Cuál es?', r:1.3, u:'', pista:'C + 0,30C es lo mismo que 1C + 0,30C. Sume los coeficientes.', exp:'P = 1,30C'},
+        {p:'Sabemos que P = 45.500. ¿Cuánto vale el costo?', r:35000, u:'pesos', pista:'45.500 ÷ 1,30.', exp:'C = 45.500 ÷ 1,30 = 35.000'},
+        {p:'Verifiquemos: ¿cuánto es el 30 % de $35.000?', r:10500, u:'pesos', pista:'35.000 × 0,30.', exp:'35.000 × 0,30 = 10.500 · Y 35.000 + 10.500 = 45.500 ✓'}
+      ],
+      cierre:'Este es el mismo razonamiento del ejercicio 2.3, cuando había que devolverse desde el precio con descuento. Reconocer el factor y dividir entre él.'
+    },
+    {
+      marca:'6.4',
+      enunciado:'Reto final. La Distribuidora tiene costos fijos de $10.900.000 al mes. Cada unidad le cuesta $19.500 y la vende a $28.000. La gerencia pregunta cuántas unidades hay que vender en el mes para no ganar ni perder.',
+      pasos:[
+        {p:'«No ganar ni perder» significa que el dinero que entra es igual al que sale. Si u son las unidades vendidas, ¿cuánto dinero entra?', tipo:'opcion', opciones:['28.000','28.000u','28.000 + u','28.000 − 19.500'], r:1, pista:'Cada unidad vendida trae $28.000. Si vende u unidades, entran 28.000 por cada una.', exp:'Ingresos = 28.000u'},
+        {p:'¿Cuánto dinero sale en total?', tipo:'opcion', opciones:['19.500u','10.900.000','10.900.000 + 19.500u','10.900.000 × 19.500u'], r:2, pista:'Salen los costos fijos, que no dependen de las ventas, más el costo de la mercancía vendida, que sí depende.', exp:'Costos = 10.900.000 + 19.500u'},
+        {p:'La ecuación queda 28.000u = 10.900.000 + 19.500u. Pase los 19.500u al lado izquierdo. ¿Cuánto queda multiplicando a u?', r:8500, u:'pesos por unidad', pista:'28.000 − 19.500.', exp:'8.500u = 10.900.000 · Esos $8.500 son lo que deja cada unidad después de pagar la mercancía.'},
+        {p:'¿Cuántas unidades hay que vender? Redondee hacia arriba, porque no se venden fracciones de unidad.', r:1283, tol:1, u:'unidades', pista:'10.900.000 ÷ 8.500 y redondee hacia arriba.', exp:'10.900.000 ÷ 8.500 = 1.282,35 → 1.283 unidades'}
+      ],
+      cierre:'Acaba de calcular el punto de equilibrio de la empresa, que es uno de los temas centrales de la competencia técnica de Interpretación de mercados. Y lo hizo con una ecuación de primer grado.'
+    }
+  ]
+},
+
+/* ---------------- RESULTADO ---------------- */
+{
+  id:'resultado', menu:'Resultado', num:'%', resultado:true,
+  eyebrow:'Cierre del taller',
+  titulo:'Ponderación',
+  lead:'Su porcentaje sale de cuántos intentos le costó cada paso, no solo de si al final acertó. Un paso resuelto de una vale más que el mismo paso resuelto al cuarto intento.',
+  html:''
+}
+];
+
+/* =======================================================================
+   MOTOR
+   ======================================================================= */
+let TOTAL_EJ = 0, HECHOS = 0;
+const estado = {};
+
+MODULOS.forEach(m=>{ if(m.ejercicios) TOTAL_EJ += m.ejercicios.length; });
+
+function normalizar(txt){
+  let s = String(txt).trim().replace(/\s/g,'').replace(/\$/g,'').replace(/%/g,'');
+  if(s === '') return NaN;
+  if(s.includes(',')){ s = s.replace(/\./g,'').replace(',', '.'); }
+  else {
+    const p = s.split('.');
+    if(p.length === 2 && p[1].length !== 3){ /* decimal con punto */ }
+    else { s = s.replace(/\./g,''); }
+  }
+  return parseFloat(s);
+}
+function fmt(n){
+  if(Number.isInteger(n)) return n.toLocaleString('es-CO');
+  return n.toLocaleString('es-CO',{maximumFractionDigits:3});
+}
+
+function mensajeError(n){
+  if(n === 1) return '<b>Ese no es</b>Revise la operación y vuelva a intentarlo.';
+  if(n === 2) return '<b>Todavía no</b>Devuélvase al enunciado y revise qué dato va en cada lugar de la cuenta.';
+  if(n === 3) return '<b>Sigue sin dar</b>Relea la regla del tema y el ejemplo resuelto que están más arriba.';
+  return '<b>Sigue sin dar</b>Si ya lo intentó varias veces, levante la mano y lo revisamos juntos.';
+}
+
+/* Ponderación: cuántos intentos costó cada paso */
+function puntajePaso(intentos){
+  if(intentos <= 1) return 100;
+  if(intentos === 2) return 80;
+  if(intentos === 3) return 60;
+  return 40;
+}
+const PUNTAJES = {};   // clave del ejercicio -> {mod, marca, pasos:[puntaje]}
+
+function construirNav(){
+  const nav = document.getElementById('nav');
+  MODULOS.forEach(m=>{
+    const a = document.createElement('a');
+    a.href = '#'+m.id; a.id = 'nav-'+m.id;
+    a.innerHTML = '<span class="n">'+m.num+'</span><span>'+m.menu+'</span>';
+    a.addEventListener('click', e=>{ e.preventDefault(); mostrar(m.id); });
+    nav.appendChild(a);
+  });
+}
+
+function mostrar(id){
+  document.querySelectorAll('.modulo').forEach(el=>el.classList.remove('visible'));
+  document.querySelectorAll('nav a').forEach(el=>el.classList.remove('activo'));
+  const mod = document.getElementById('mod-'+id);
+  if(mod) mod.classList.add('visible');
+  const na = document.getElementById('nav-'+id);
+  if(na) na.classList.add('activo');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function actualizarAvance(){
+  document.getElementById('hechos').textContent = HECHOS;
+  document.getElementById('fill').style.width = (HECHOS/TOTAL_EJ*100)+'%';
+}
+
+function marcarModuloListo(m){
+  const total = m.ejercicios.length;
+  const ok = m.ejercicios.filter(e=>estado[e._key]).length;
+  if(ok === total){
+    const na = document.getElementById('nav-'+m.id);
+    if(na) na.classList.add('listo');
+    const c = document.getElementById('cierre-'+m.id);
+    if(c) c.classList.add('mostrar');
+  }
+}
+
+function construirEjercicio(m, ej, i){
+  ej._key = m.id+'-'+i;
+  const cont = document.createElement('div');
+  cont.className = 'problema';
+
+  const head = document.createElement('header');
+  head.innerHTML = '<span class="marca">'+ej.marca+'</span><span class="enunciado">'+ej.enunciado+'</span>';
+  cont.appendChild(head);
+
+  const pasos = document.createElement('div');
+  pasos.className = 'pasos';
+  cont.appendChild(pasos);
+
+  const hoja = document.createElement('div');
+  hoja.className = 'hoja';
+  hoja.innerHTML = '<h4>Su hoja de trabajo</h4><ol></ol>';
+  cont.appendChild(hoja);
+
+  let idx = 0;
+  const registros = [];
+
+  function abrir(n){
+    const el = pasos.children[n];
+    if(!el) return;
+    el.classList.add('activo');
+    const inp = el.querySelector('input');
+    if(inp) inp.focus();
+  }
+
+  function completar(n, textoHoja, intentos){
+    if(!PUNTAJES[ej._key]) PUNTAJES[ej._key] = {mod:m.id, marca:ej.marca, pasos:{}};
+    PUNTAJES[ej._key].pasos[n] = puntajePaso(intentos);
+    actualizarResultado();
+    const el = pasos.children[n];
+    el.classList.remove('activo'); el.classList.add('ok');
+    registros.push(textoHoja);
+    hoja.querySelector('ol').innerHTML = registros.map(r=>'<li>'+r+'</li>').join('');
+    hoja.classList.add('mostrar');
+    idx++;
+    if(idx < ej.pasos.length){ abrir(idx); }
+    else {
+      cont.classList.add('resuelto');
+      if(ej.cierre){
+        const fin = document.createElement('div');
+        fin.className = 'reaccion bien mostrar';
+        fin.style.margin = '16px 24px 0';
+        fin.innerHTML = '<b>Ejercicio resuelto</b>'+ej.cierre;
+        cont.insertBefore(fin, hoja);
+      }
+      if(!estado[ej._key]){ estado[ej._key] = true; HECHOS++; actualizarAvance(); marcarModuloListo(m); }
+    }
+  }
+
+  ej.pasos.forEach((ps, n)=>{
+    const el = document.createElement('div');
+    el.className = 'paso';
+    let intentos = 0;
+
+    const preg = document.createElement('span');
+    preg.className = 'preg';
+    preg.innerHTML = '<span class="num">Paso '+(n+1)+'</span>'+ps.p;
+    el.appendChild(preg);
+
+    const reac = document.createElement('div');
+    reac.className = 'reaccion';
+
+    if(ps.tipo === 'opcion'){
+      const box = document.createElement('div');
+      box.className = 'opciones';
+      ps.opciones.forEach((op, k)=>{
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = op;
+        b.addEventListener('click', ()=>{
+          if(el.classList.contains('ok')) return;
+          if(k === ps.r){
+            b.classList.add('elegida-ok');
+            box.querySelectorAll('button').forEach(x=>x.disabled = true);
+            reac.className = 'reaccion bien mostrar';
+            reac.innerHTML = '<b>Correcto</b>'+ps.exp;
+            completar(n, ps.exp.replace(/<[^>]+>/g,''), intentos + 1);
+          } else {
+            intentos++;
+            box.querySelectorAll('button').forEach(x=>x.classList.remove('elegida-mal'));
+            b.classList.add('elegida-mal');
+            reac.className = 'reaccion mal mostrar';
+            reac.innerHTML = mensajeError(intentos);
+          }
+        });
+        box.appendChild(b);
+      });
+      el.appendChild(box);
+    } else {
+      const campo = document.createElement('div');
+      campo.className = 'campo';
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.inputMode = 'decimal'; inp.setAttribute('aria-label', ps.p);
+      inp.placeholder = 'Su respuesta';
+      const btn = document.createElement('button');
+      btn.className = 'btn'; btn.type = 'button'; btn.textContent = 'Comprobar';
+      campo.appendChild(inp); campo.appendChild(btn);
+      if(ps.u){ const u = document.createElement('span'); u.className='unidad'; u.textContent = ps.u; campo.appendChild(u); }
+      el.appendChild(campo);
+
+      function comprobar(){
+        if(el.classList.contains('ok')) return;
+        const v = normalizar(inp.value);
+        if(isNaN(v)){
+          reac.className = 'reaccion mal mostrar';
+          reac.innerHTML = '<b>Falta la respuesta</b>Escriba un número en el recuadro. Sin puntos de mil y con coma para los decimales.';
+          return;
+        }
+        const tol = ps.tol !== undefined ? ps.tol : Math.max(Math.abs(ps.r)*0.001, 0.001);
+        if(Math.abs(v - ps.r) <= tol){
+          inp.disabled = true; btn.disabled = true;
+          reac.className = 'reaccion bien mostrar';
+          reac.innerHTML = '<b>Correcto</b>'+ps.exp;
+          completar(n, ps.exp.replace(/<[^>]+>/g,''), intentos + 1);
+        } else {
+          intentos++;
+          reac.className = 'reaccion mal mostrar';
+          reac.innerHTML = mensajeError(intentos);
+        }
+      }
+      btn.addEventListener('click', comprobar);
+      inp.addEventListener('keydown', e=>{ if(e.key === 'Enter') comprobar(); });
+    }
+
+    el.appendChild(reac);
+    pasos.appendChild(el);
+  });
+
+  abrir(0);
+  return cont;
+}
+
+function construirModulo(m){
+  const sec = document.createElement('section');
+  sec.className = 'modulo'; sec.id = 'mod-'+m.id;
+
+  if(m.resultado){
+    sec.innerHTML = '<div class="eyebrow">'+m.eyebrow+'</div><h2>'+m.titulo+'</h2><p class="lead">'+m.lead+'</p>'
+      + '<div class="identifica"><label for="nombre">Aprendiz</label>'
+      + '<input id="nombre" type="text" placeholder="Escriba aquí su nombre completo" autocomplete="off"></div>'
+      + '<div id="panel-resultado"></div>'
+      + '<div class="tarjeta"><h3>Cómo se calcula</h3>'
+      + '<p>Cada paso resuelto vale según los intentos que necesitó:</p>'
+      + '<div class="tabla-scroll"><table class="mini">'
+      + '<tr><th>Intentos que le costó el paso</th><th>Vale</th></tr>'
+      + '<tr><td>Lo resolvió al primer intento</td><td>100 %</td></tr>'
+      + '<tr><td>Al segundo intento</td><td>80 %</td></tr>'
+      + '<tr><td>Al tercer intento</td><td>60 %</td></tr>'
+      + '<tr><td>Al cuarto intento o más</td><td>40 %</td></tr>'
+      + '</table></div>'
+      + '<p>La ponderación de un tema es el promedio de sus pasos, y la ponderación general es el promedio de los 74 pasos del taller. Los pasos que todavía no ha resuelto cuentan como cero en el cálculo final.</p>'
+      + '<p style="font-size:14.5px;color:#66766B">Este porcentaje es de refuerzo: no es una nota del programa ni se registra en SOFIA Plus. Sirve para que usted y el instructor vean en qué tema hay que insistir.</p>'
+      + '</div>';
+    return sec;
+  }
+
+  if(m.portada){
+    sec.innerHTML = '<div class="portada">'
+      + '<div class="cinta-fecha"><span>Competencia Matemáticas · NCL 240201528</span><span>Tecnología en Supervisión de Ventas · 621128</span></div>'
+      + '<div class="eyebrow">'+m.eyebrow+'</div><h2>'+m.titulo+'</h2><p class="lead">'+m.lead+'</p>'
+      + m.html + '</div>';
+  } else {
+    sec.innerHTML = '<div class="eyebrow">'+m.eyebrow+'</div><h2>'+m.titulo+'</h2><p class="lead">'+m.lead+'</p>'
+      + '<div class="tarjeta"><h3>La regla</h3>'+m.concepto+'</div>'
+      + '<div class="tarjeta ejemplo"><h3>Ejemplo resuelto</h3><p><b>'+m.ejemplo.enunciado+'</b></p>'
+      + m.ejemplo.pasos.map((p,i)=>'<div class="paso-ej"><span class="idx">'+(i+1)+'</span><div class="cuerpo">'+p.t+'<span class="op">'+p.op.replace(/\n/g,'<br>')+'</span></div></div>').join('')
+      + '</div>'
+      + '<h4 style="font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#66766B;font-weight:700;margin:30px 0 14px">Ahora usted</h4>'
+      + '<div id="ejs-'+m.id+'"></div>'
+      + '<div class="cierre-mod" id="cierre-'+m.id+'"><h3>Tema completo</h3><p>'+m.cierreTexto+'</p></div>'
+      + '<div class="navpie" id="pie-'+m.id+'"></div>';
+  }
+  return sec;
+}
+
+function actualizarResultado(){
+  const panel = document.getElementById('panel-resultado');
+  if(!panel) return;
+
+  const temas = MODULOS.filter(x=>x.ejercicios);
+  let pasosTotales = 0, sumaTotal = 0, resueltosTotal = 0, primerosTotal = 0;
+  const filas = [];
+
+  temas.forEach(t=>{
+    let pasosT = 0, suma = 0, resueltos = 0, primeros = 0;
+    t.ejercicios.forEach((ej, i)=>{
+      const clave = t.id+'-'+i;
+      pasosT += ej.pasos.length;
+      const reg = PUNTAJES[clave];
+      if(reg){
+        Object.values(reg.pasos).forEach(v=>{
+          suma += v; resueltos++;
+          if(v === 100) primeros++;
+        });
+      }
+    });
+    pasosTotales += pasosT; sumaTotal += suma;
+    resueltosTotal += resueltos; primerosTotal += primeros;
+    const pct = pasosT ? Math.round(suma / pasosT) : 0;
+    filas.push({num:t.num, nombre:t.titulo, id:t.id, pasosT, resueltos, primeros, pct});
+  });
+
+  const completo = resueltosTotal === pasosTotales;
+  const pctFinal = Math.round(sumaTotal / pasosTotales);
+  const pctParcial = resueltosTotal ? Math.round(sumaTotal / resueltosTotal) : 0;
+  const mostrado = completo ? pctFinal : pctParcial;
+
+  /* el tema más flojo, para no dar una lectura global que tape un vacío puntual */
+  const flojos = filas.filter(f=>f.resueltos === f.pasosT).sort((a,b)=>a.pct - b.pct);
+  const peor = flojos.length ? flojos[0] : null;
+
+  let lectura;
+  if(!resueltosTotal){
+    lectura = 'Todavía no ha resuelto ningún paso. Empiece por el tema 1 y vuelva aquí cuando avance.';
+  } else if(!completo){
+    lectura = 'Va en ' + resueltosTotal + ' de ' + pasosTotales + ' pasos. Este porcentaje es provisional: se calcula solo sobre lo que ya resolvió. Al terminar el taller aparece la ponderación definitiva.';
+  } else {
+    if(mostrado >= 90){
+      lectura = 'Dominio sólido: resolvió ' + primerosTotal + ' de los ' + pasosTotales + ' pasos al primer intento.';
+    } else if(mostrado >= 75){
+      lectura = 'Buen manejo general, con puntos por afinar. Resolvió ' + primerosTotal + ' de ' + pasosTotales + ' pasos al primer intento.';
+    } else if(mostrado >= 60){
+      lectura = 'Los conceptos están, pero cuestan trabajo: solo ' + primerosTotal + ' de ' + pasosTotales + ' pasos salieron al primer intento.';
+    } else {
+      lectura = 'Conviene repetir el taller acompañado por el instructor o por un compañero monitor. No siga a la siguiente unidad sin cerrar esto.';
+    }
+    if(mostrado >= 75 && peor && peor.pct < 75){
+      lectura += ' Ojo con el tema ' + peor.num + ', «' + peor.nombre + '», que quedó en ' + peor.pct + ' %: ahí hay que insistir aunque el total se vea bien.';
+    } else if(mostrado >= 75 && peor){
+      lectura += ' Ningún tema quedó rezagado frente a los demás.';
+    } else if(mostrado < 75 && flojos.length >= 2){
+      lectura += ' Empiece por los dos temas más bajos: ' + flojos[0].num + ' y ' + flojos[1].num + '.';
+    }
+  }
+
+  const clase = c => c >= 75 ? '' : (c >= 60 ? 'medio' : 'bajo');
+
+  panel.innerHTML =
+    '<div class="marcador'+(completo?'':' parcial')+'">'
+    + '<div class="cifra">'+mostrado+'<small>%</small></div>'
+    + '<div class="texto"><b>'+(completo?'Ponderación final':'Ponderación provisional')+'</b><p>'+lectura+'</p></div>'
+    + '</div>'
+    + '<div class="tarjeta"><h3>Tema por tema</h3><div class="tabla-scroll"><table class="notas">'
+    + '<tr><th>Tema</th><th class="c">Pasos resueltos</th><th class="c">De una</th><th class="c">Ponderación</th><th>&nbsp;</th></tr>'
+    + filas.map(f=>{
+        const pend = f.resueltos < f.pasosT;
+        return '<tr><td><b>'+f.num+'.</b> '+f.nombre+'</td>'
+        + '<td class="c'+(pend?' pendiente':'')+'">'+f.resueltos+' / '+f.pasosT+'</td>'
+        + '<td class="c">'+f.primeros+'</td>'
+        + '<td class="c pct">'+f.pct+' %</td>'
+        + '<td><div class="barrita"><i class="'+clase(f.pct)+'" style="width:'+f.pct+'%"></i></div></td></tr>';
+      }).join('')
+    + '<tr><td><b>Total del taller</b></td>'
+    + '<td class="c">'+resueltosTotal+' / '+pasosTotales+'</td>'
+    + '<td class="c">'+primerosTotal+'</td>'
+    + '<td class="c pct">'+pctFinal+' %</td>'
+    + '<td><div class="barrita"><i class="'+clase(pctFinal)+'" style="width:'+pctFinal+'%"></i></div></td></tr>'
+    + '</table></div>'
+    + '<p style="margin-top:14px;font-size:14.5px;color:#66766B">La columna «De una» cuenta los pasos que resolvió al primer intento. Es la que mejor muestra qué tan afianzado está cada tema.</p>'
+    + '</div>';
+}
+
+/* ---- textos de cierre por módulo ---- */
+MODULOS[1].cierreTexto = 'Ya no vuelve a sumar antes de multiplicar. Si en una liquidación el resultado le parece raro, lo primero que hay que revisar es el orden en que se hicieron las cuentas.';
+MODULOS[2].cierreTexto = 'Descuento y valor a pagar son dos preguntas distintas; el factor es el atajo confiable; los descuentos sucesivos no se suman. Con eso ya puede sentarse en una negociación sin regalar margen.';
+MODULOS[3].cierreTexto = 'Puntos porcentuales para reportar, variación relativa para mostrar crecimiento. En un informe de gestión, escoger mal entre las dos cambia por completo cómo se lee el resultado.';
+MODULOS[4].cierreTexto = 'La pregunta de siempre: si una sube, ¿la otra sube o baja? Directa: cuánto vale uno y multiplico. Inversa: cuál es el trabajo total y lo reparto.';
+MODULOS[5].cierreTexto = 'Una columna a la vez, un factor por columna, y al final se multiplican todos. Lo único que hay que cuidar es no analizar dos cantidades al mismo tiempo.';
+MODULOS[6].cierreTexto = 'Nombrar la incógnita, definir cada letra, traducir frase por frase y verificar contra el enunciado. Ese orden resuelve casi cualquier problema que le pongan, y el último ejercicio ya fue punto de equilibrio.';
+
+/* ---- montaje ---- */
+construirNav();
+const main = document.getElementById('main');
+MODULOS.forEach(m=>{
+  const sec = construirModulo(m);
+  main.appendChild(sec);
+  if(m.ejercicios){
+    const cont = sec.querySelector('#ejs-'+m.id);
+    m.ejercicios.forEach((ej,i)=> cont.appendChild(construirEjercicio(m, ej, i)));
+    const pie = sec.querySelector('#pie-'+m.id);
+    const iM = MODULOS.indexOf(m);
+    const ant = document.createElement('button');
+    ant.className = 'btn fantasma'; ant.textContent = '← ' + MODULOS[iM-1].menu;
+    ant.addEventListener('click', ()=>mostrar(MODULOS[iM-1].id));
+    pie.appendChild(ant);
+    if(iM < MODULOS.length-1){
+      const sig = document.createElement('button');
+      sig.className = 'btn'; sig.textContent = MODULOS[iM+1].menu + ' →';
+      sig.addEventListener('click', ()=>mostrar(MODULOS[iM+1].id));
+      pie.appendChild(sig);
+    }
+  }
+});
+
+/* mapa de la portada */
+const mapa = document.getElementById('mapa');
+MODULOS.filter(m=>!m.portada && !m.resultado).forEach(m=>{
+  const b = document.createElement('button');
+  b.className = 'item'; b.type = 'button';
+  b.innerHTML = '<span class="n">Tema '+m.num+'</span><span class="t">'+m.titulo+'</span><span class="d">'+m.lead+'</span>';
+  b.addEventListener('click', ()=>mostrar(m.id));
+  mapa.appendChild(b);
+});
+
+/* botón para ir al resultado desde el último tema */
+document.getElementById('totales').textContent = TOTAL_EJ;
+actualizarAvance();
+actualizarResultado();
+mostrar('inicio');
+</script>
+</body>
+</html>
